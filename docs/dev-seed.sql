@@ -21,3 +21,29 @@ WHERE (p.slug, t.slug) IN (
   ('gelecek-yazi', 'spring-boot')
 )
 ON CONFLICT DO NOTHING;
+
+-- Projects
+INSERT INTO project (slug, title, summary, description_markdown, github_url, featured, sort_order, published) VALUES
+  ('portfolio-site', 'Kişisel Portföy Sitesi', 'Spring Boot ve Next.js ile yazılmış portföy ve blog.', '# Portföy', 'https://github.com/MelekSarisoy/portfolio', TRUE, 1, TRUE),
+  ('eski-proje', 'Eski Proje', 'Henüz yayında değil.', '# Eski', NULL, FALSE, 2, FALSE)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO project_technology (project_id, position, technology)
+SELECT p.id, v.pos, v.tech
+FROM project p
+JOIN (VALUES
+  ('portfolio-site', 0, 'Java'),
+  ('portfolio-site', 1, 'Spring Boot'),
+  ('portfolio-site', 2, 'PostgreSQL'),
+  ('portfolio-site', 3, 'Docker'),
+  ('eski-proje', 0, 'Python')
+) AS v(slug, pos, tech) ON v.slug = p.slug
+ON CONFLICT DO NOTHING;
+
+-- Settings (internal.* anahtarı dışarıya çıkmamalı)
+INSERT INTO site_setting (setting_key, setting_value) VALUES
+  ('public.site_title', 'Melek Sarısoy'),
+  ('public.tagline', 'Bilgisayar mühendisi · Java ve Spring Boot'),
+  ('public.github_url', 'https://github.com/MelekSarisoy'),
+  ('internal.test_note', 'Bu dışarıdan görünmemeli')
+ON CONFLICT DO NOTHING;
