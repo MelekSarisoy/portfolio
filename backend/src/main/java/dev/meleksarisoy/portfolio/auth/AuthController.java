@@ -36,14 +36,17 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final LoginAttemptService loginAttempts;
+    private final TwoFactorService twoFactor;
 
     public AuthController(
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository,
-            LoginAttemptService loginAttempts) {
+            LoginAttemptService loginAttempts,
+            TwoFactorService twoFactor) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.loginAttempts = loginAttempts;
+        this.twoFactor = twoFactor;
     }
 
     /** Frontend'in ilk önce çağırıp CSRF token'ı alması için. */
@@ -62,6 +65,12 @@ public class AuthController {
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
 
+            // Şifre doğru. 2FA açıksa kod da doğru ve kullanılmamış olmalı.
+            if (!twoFactor.checkSecondFactor(authentication.getName(), body.code())) {
+                loginAttempts.recordFailure(email);
+                return unauthorized();
+            }
+
             loginAttempts.recordSuccess(authentication.getName());
 
             // Oturum sabitleme saldırısına karşı: girişte oturum kimliğini yenile
@@ -73,7 +82,7 @@ public class AuthController {
             contextStrategy.setContext(context);
             securityContextRepository.saveContext(context, request, response);
 
-            return ResponseEntity.ok(new AdminInfo(authentication.getName()));
+            return ResponseEntity.ok(adminInfo(authentication.getName()));
         } catch (BadCredentialsException ex) {
             // Yanlış şifre (ya da var olmayan e-posta): sayaç artar
             loginAttempts.recordFailure(email);
@@ -86,7 +95,11 @@ public class AuthController {
 
     @GetMapping("/me")
     public AdminInfo me(Authentication authentication) {
-        return new AdminInfo(authentication.getName());
+        return adminInfo(authentication.getName());
+    }
+
+    private AdminInfo adminInfo(String email) {
+        return new AdminInfo(email, twoFactor.isEnabled(email));
     }
 
     /** Hangi sebeple reddedildiğini bilerek söylemiyoruz. */

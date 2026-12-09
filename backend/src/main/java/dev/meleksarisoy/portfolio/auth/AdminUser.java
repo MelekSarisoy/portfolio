@@ -27,6 +27,12 @@ public class AdminUser {
     @Column(name = "totp_secret", length = 255)
     private String totpSecret;
 
+    @Column(name = "totp_enabled", nullable = false)
+    private boolean totpEnabled;
+
+    @Column(name = "totp_last_step", nullable = false)
+    private long totpLastStep = -1;
+
     @Column(name = "failed_attempts", nullable = false)
     private int failedAttempts;
 
@@ -63,6 +69,8 @@ public class AdminUser {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getTotpSecret() { return totpSecret; }
+    public boolean isTotpEnabled() { return totpEnabled; }
+    public long getTotpLastStep() { return totpLastStep; }
     public int getFailedAttempts() { return failedAttempts; }
     public Instant getLockedUntil() { return lockedUntil; }
 }
