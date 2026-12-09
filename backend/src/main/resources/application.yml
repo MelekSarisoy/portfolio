@@ -37,3 +37,6 @@ server:
         http-only: true
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:false}
+
+totp:
+  encryption-key: ${TOTP_ENCRYPTION_KEY:}
