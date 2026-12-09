@@ -16,4 +16,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     Optional<Post> findBySlugAndStatusAndPublishedAtLessThanEqual(
             String slug, PostStatus status, Instant now);
+
+    // Yönetici tarafı
+    Page<Post> findByStatus(PostStatus status, Pageable pageable);
+
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, Long id);
 }

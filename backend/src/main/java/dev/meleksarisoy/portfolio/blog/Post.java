@@ -109,4 +109,16 @@ public class Post {
     public void setCoverImageUrl(String coverImageUrl) { this.coverImageUrl = coverImageUrl; }
     public void setLanguage(String language) { this.language = language; }
     public void setReadingMinutes(int readingMinutes) { this.readingMinutes = readingMinutes; }
+    public void setSlug(String slug) { this.slug = slug; }
+    public void setTitle(String title) { this.title = title; }
+    public void setSummary(String summary) { this.summary = summary; }
+    public void setContentMarkdown(String contentMarkdown) { this.contentMarkdown = contentMarkdown; }
+
+    public void replaceTags(java.util.Collection<Tag> newTags) {
+        this.tags.clear();
+        this.tags.addAll(newTags);
+    }
+
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }
