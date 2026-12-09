@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -34,12 +35,15 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final LoginAttemptService loginAttempts;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            LoginAttemptService loginAttempts) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.loginAttempts = loginAttempts;
     }
 
     /** Frontend'in ilk önce çağırıp CSRF token'ı alması için. */
@@ -53,10 +57,12 @@ public class AuthController {
             @Valid @RequestBody LoginRequest body,
             HttpServletRequest request,
             HttpServletResponse response) {
+        String email = body.email().strip().toLowerCase(Locale.ROOT);
         try {
             Authentication authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(
-                            body.email().strip().toLowerCase(Locale.ROOT), body.password()));
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
+
+            loginAttempts.recordSuccess(authentication.getName());
 
             // Oturum sabitleme saldırısına karşı: girişte oturum kimliğini yenile
             request.getSession(true);
@@ -68,16 +74,24 @@ public class AuthController {
             securityContextRepository.saveContext(context, request, response);
 
             return ResponseEntity.ok(new AdminInfo(authentication.getName()));
+        } catch (BadCredentialsException ex) {
+            // Yanlış şifre (ya da var olmayan e-posta): sayaç artar
+            loginAttempts.recordFailure(email);
+            return unauthorized();
         } catch (AuthenticationException ex) {
-            // E-posta mı şifre mi yanlış, bilerek söylemiyoruz
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ProblemDetail.forStatusAndDetail(
-                            HttpStatus.UNAUTHORIZED, "Invalid credentials"));
+            // Kilitli hesap dahil diğer hatalar: sayaç artmaz, kilit uzamaz
+            return unauthorized();
         }
     }
 
     @GetMapping("/me")
     public AdminInfo me(Authentication authentication) {
         return new AdminInfo(authentication.getName());
+    }
+
+    /** Hangi sebeple reddedildiğini bilerek söylemiyoruz. */
+    private static ResponseEntity<Object> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
     }
 }
