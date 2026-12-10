@@ -11,4 +11,9 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     List<Project> findByPublishedTrueAndFeaturedTrueOrderBySortOrderAscIdAsc();
 
     Optional<Project> findBySlugAndPublishedTrue(String slug);
+
+    // Yönetici tarafı
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, Long id);
 }

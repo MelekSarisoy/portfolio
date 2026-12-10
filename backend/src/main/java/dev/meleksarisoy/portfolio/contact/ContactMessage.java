@@ -55,4 +55,5 @@ public class ContactMessage {
     public String getBody() { return body; }
     public MessageStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
+    public void setStatus(MessageStatus status) { this.status = status; }
 }

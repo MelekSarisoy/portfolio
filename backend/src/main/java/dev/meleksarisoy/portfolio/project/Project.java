@@ -111,4 +111,16 @@ public class Project {
     public void setFeatured(boolean featured) { this.featured = featured; }
     public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
     public void setPublished(boolean published) { this.published = published; }
+    public void setSlug(String slug) { this.slug = slug; }
+    public void setTitle(String title) { this.title = title; }
+    public void setSummary(String summary) { this.summary = summary; }
+    public void setDescriptionMarkdown(String descriptionMarkdown) { this.descriptionMarkdown = descriptionMarkdown; }
+
+    public void replaceTechnologies(java.util.Collection<String> newTechnologies) {
+        this.technologies.clear();
+        this.technologies.addAll(newTechnologies);
+    }
+
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }
