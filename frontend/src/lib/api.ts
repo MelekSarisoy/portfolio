@@ -108,3 +108,12 @@ export function getProjects(options: { featured?: boolean } = {}): Promise<Proje
 export function getProject(slug: string): Promise<ProjectDetail | null> {
   return getOrNull(`/projects/${encodeURIComponent(slug)}`);
 }
+
+/** Backend'e ulaşılamazsa boş döner. Üst menü ve alt bilgi gibi her sayfada olan yerler için. */
+export async function getSettingsSafe(): Promise<SiteSettings> {
+  try {
+    return await getSettings();
+  } catch {
+    return {};
+  }
+}

@@ -1,45 +1,93 @@
-import { getPosts, getSettings, type Page, type PostSummary, type SiteSettings } from "@/lib/api";
+import Link from "next/link";
+import { PostItem } from "@/components/PostItem";
+import { ProjectCard } from "@/components/ProjectCard";
+import { getPosts, getProjects, getSettingsSafe, type Page, type PostSummary, type ProjectSummary } from "@/lib/api";
 
-// Geçici doğrulama sayfası: her istekte backend'den taze veri çeker.
+// Backend verisi build sırasında değil, istek anında (60 sn önbellekle) alınır.
 export const dynamic = "force-dynamic";
 
-async function load(): Promise<{ settings: SiteSettings; posts: Page<PostSummary> } | null> {
+async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
   try {
-    const [settings, posts] = await Promise.all([getSettings(), getPosts({ size: 3 })]);
-    return { settings, posts };
+    return await promise;
   } catch {
-    return null;
+    return fallback;
   }
 }
 
 export default async function Home() {
-  const data = await load();
+  const [settings, projects, postsPage] = await Promise.all([
+    getSettingsSafe(),
+    safe<ProjectSummary[]>(getProjects({ featured: true }), []),
+    safe<Page<PostSummary> | null>(getPosts({ size: 3 }), null),
+  ]);
+  const posts = postsPage?.items ?? [];
+  const title = settings["public.site_title"];
+  const tagline = settings["public.tagline"];
 
-  if (!data) {
-    return (
-      <main className="mx-auto max-w-2xl p-8">
-        <p>Backend&apos;e ulaşılamıyor. Spring Boot uygulaması 8080 portunda çalışıyor mu?</p>
-      </main>
-    );
-  }
-
-  const { settings, posts } = data;
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <header>
-        <h1 className="text-3xl font-semibold">{settings["public.site_title"] ?? "Portfolio"}</h1>
-        <p className="text-neutral-600">{settings["public.tagline"]}</p>
-      </header>
-      <section>
-        <h2 className="mb-2 text-xl font-medium">Son yazılar ({posts.totalElements})</h2>
-        <ul className="list-disc space-y-1 pl-5">
-          {posts.items.map((post) => (
-            <li key={post.slug}>
-              {post.title} <span className="text-sm text-neutral-500">· {post.readingMinutes} dk</span>
-            </li>
-          ))}
-        </ul>
+    <>
+      <section aria-labelledby="intro" className="pb-12">
+        <h1 id="intro" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+          {title ?? "Portfolio"}
+        </h1>
+        {tagline && <p className="mt-4 max-w-2xl text-lg text-muted">{tagline}</p>}
+        {!title && <p className="mt-4 text-muted">Content is temporarily unavailable. Please try again shortly.</p>}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/projects"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
+          >
+            View projects
+          </Link>
+          <a
+            href="/api/public/cv"
+            target="_blank"
+            rel="noopener"
+            className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:border-accent"
+          >
+            View CV
+          </a>
+          <Link href="/contact" className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:border-accent">
+            Get in touch
+          </Link>
+        </div>
       </section>
-    </main>
+
+      {projects.length > 0 && (
+        <section aria-labelledby="featured" className="pb-12">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 id="featured" className="text-2xl font-semibold tracking-tight">
+              Featured projects
+            </h2>
+            <Link href="/projects" className="text-sm text-accent hover:underline">
+              All projects →
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {projects.map((project) => (
+              <ProjectCard key={project.slug} project={project} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section aria-labelledby="latest">
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 id="latest" className="text-2xl font-semibold tracking-tight">
+              Latest posts
+            </h2>
+            <Link href="/blog" className="text-sm text-accent hover:underline">
+              All posts →
+            </Link>
+          </div>
+          <div className="divide-y divide-border">
+            {posts.map((post) => (
+              <PostItem key={post.slug} post={post} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
