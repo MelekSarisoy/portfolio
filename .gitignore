@@ -22,3 +22,6 @@ out/
 
 # Loglar
 *.log
+
+# Yüklenen dosyalar (yerel geliştirme)
+backend/data/
