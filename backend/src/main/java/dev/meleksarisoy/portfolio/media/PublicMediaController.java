@@ -34,6 +34,11 @@ public class PublicMediaController {
                 .body(file.bytes());
     }
 
+    @GetMapping("/cv/status")
+    public CvStatus cvStatus() {
+        return new CvStatus(service.hasActiveCv());
+    }
+
     @GetMapping("/cv")
     public ResponseEntity<byte[]> cv() {
         MediaService.StoredFile file = service.openActiveCv();

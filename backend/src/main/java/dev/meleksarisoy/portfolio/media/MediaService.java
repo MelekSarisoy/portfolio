@@ -94,6 +94,11 @@ public class MediaService {
         return read(file);
     }
 
+    @Transactional(readOnly = true)
+    public boolean hasActiveCv() {
+        return media.findFirstByKindAndActiveTrue(MediaKind.CV).isPresent();
+    }
+
     // ---------- yardımcılar ----------
 
     private MediaView upload(MediaKind kind, MultipartFile file) {

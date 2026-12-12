@@ -1,3 +1,4 @@
+import { CvLink } from "@/components/CvLink";
 import Link from "next/link";
 import { PostItem } from "@/components/PostItem";
 import { ProjectCard } from "@/components/ProjectCard";
@@ -39,14 +40,7 @@ export default async function Home() {
           >
             View projects
           </Link>
-          <a
-            href="/api/public/cv"
-            target="_blank"
-            rel="noopener"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:border-accent"
-          >
-            View CV
-          </a>
+          <CvLink variant="secondary" />
           <Link href="/contact" className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:border-accent">
             Get in touch
           </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSettingsSafe } from "@/lib/api";
+import { getCvAvailable, getSettingsSafe } from "@/lib/api";
 
 const NAV = [
   { href: "/projects", label: "Projects" },
@@ -9,7 +9,7 @@ const NAV = [
 ];
 
 export async function SiteHeader() {
-  const settings = await getSettingsSafe();
+  const [settings, hasCv] = await Promise.all([getSettingsSafe(), getCvAvailable()]);
   const title = settings["public.site_title"] ?? "Portfolio";
 
   return (
@@ -27,11 +27,13 @@ export async function SiteHeader() {
                 </Link>
               </li>
             ))}
-            <li>
-              <a href="/api/public/cv" target="_blank" rel="noopener" className="text-muted hover:text-foreground">
-                CV
-              </a>
-            </li>
+            {hasCv && (
+              <li>
+                <a href="/api/public/cv" target="_blank" rel="noopener" className="text-muted hover:text-foreground">
+                  CV
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
       </div>

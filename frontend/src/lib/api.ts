@@ -130,3 +130,13 @@ export async function getAllPosts(): Promise<PostSummary[]> {
   }
   return posts;
 }
+
+/** Yüklü ve aktif bir CV var mı? Backend'e ulaşılamazsa false (bağlantı gizlenir). */
+export async function getCvAvailable(): Promise<boolean> {
+  try {
+    const status = await get<{ available: boolean }>("/cv/status");
+    return status.available === true;
+  } catch {
+    return false;
+  }
+}
