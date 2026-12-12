@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getSettingsSafe } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
 const jetbrainsMono = JetBrains_Mono({
@@ -15,9 +16,14 @@ const jetbrainsMono = JetBrains_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettingsSafe();
   const title = settings["public.site_title"] ?? "Portfolio";
+  const description = settings["public.seo_description"] ?? settings["public.tagline"];
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: title, template: `%s · ${title}` },
-    description: settings["public.seo_description"] ?? settings["public.tagline"],
+    description,
+    openGraph: { type: "website", siteName: title, title, description },
+    twitter: { card: "summary" },
+    alternates: { types: { "application/rss+xml": "/rss.xml" } },
   };
 }
 

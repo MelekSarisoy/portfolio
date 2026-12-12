@@ -117,3 +117,16 @@ export async function getSettingsSafe(): Promise<SiteSettings> {
     return {};
   }
 }
+
+/** Yayındaki tüm yazılar (sitemap için). En fazla 20 sayfa x 50 yazı. */
+export async function getAllPosts(): Promise<PostSummary[]> {
+  const posts: PostSummary[] = [];
+  for (let page = 0; page < 20; page++) {
+    const result = await getPosts({ page, size: 50 });
+    posts.push(...result.items);
+    if (page + 1 >= result.totalPages) {
+      break;
+    }
+  }
+  return posts;
+}
