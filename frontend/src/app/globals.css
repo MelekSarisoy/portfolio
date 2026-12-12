@@ -48,3 +48,71 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Kod renklendirme */
+:root {
+  --tok-keyword: #cf222e;
+  --tok-string: #0a3069;
+  --tok-number: #0550ae;
+  --tok-title: #8250df;
+  --tok-attr: #116329;
+  --tok-builtin: #953800;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tok-keyword: #ff7b72;
+    --tok-string: #a5d6ff;
+    --tok-number: #79c0ff;
+    --tok-title: #d2a8ff;
+    --tok-attr: #7ee787;
+    --tok-builtin: #ffa657;
+  }
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag {
+  color: var(--tok-keyword);
+}
+.hljs-string,
+.hljs-regexp {
+  color: var(--tok-string);
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--tok-number);
+}
+.hljs-title,
+.hljs-section {
+  color: var(--tok-title);
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-name,
+.hljs-tag,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--tok-attr);
+}
+.hljs-built_in,
+.hljs-type,
+.hljs-params,
+.hljs-meta {
+  color: var(--tok-builtin);
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 700;
+}

@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
 
 const SAFE_LINK = /^(https:\/\/|mailto:|\/(?!\/)|#)/i;
 const SAFE_IMAGE = /^(https:\/\/|\/api\/public\/media\/)/i;
@@ -49,7 +50,13 @@ const components: Components = {
       {children}
     </pre>
   ),
-  code: ({ children }) => <code className="rounded bg-surface px-1 py-0.5 font-mono text-[0.9em]">{children}</code>,
+  // Dil belirtilmiş bloklarda (className var) renklendirme sınıfları korunur, satır içi kodda kutu stili verilir.
+  code: ({ className, children }) =>
+    className ? (
+      <code className={className}>{children}</code>
+    ) : (
+      <code className="rounded bg-surface px-1 py-0.5 font-mono text-[0.9em]">{children}</code>
+    ),
   table: ({ children }) => (
     <div className="my-6 overflow-x-auto">
       <table className="w-full border-collapse text-sm">{children}</table>
@@ -62,7 +69,7 @@ const components: Components = {
 export function Markdown({ content }: { content: string }) {
   return (
     <div className="break-words">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={components}>
         {content}
       </ReactMarkdown>
     </div>
