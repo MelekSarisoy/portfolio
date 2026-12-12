@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSettingsSafe } from "@/lib/api";
 import { httpsUrl } from "@/lib/format";
 
@@ -16,6 +17,11 @@ export async function SiteFooter() {
           © {new Date().getFullYear()} {title}
         </p>
         <ul className="flex gap-5">
+          <li>
+            <Link href="/privacy" className="hover:text-foreground">
+              Privacy
+            </Link>
+          </li>
           {links.map((link) => (
             <li key={link.label}>
               <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
