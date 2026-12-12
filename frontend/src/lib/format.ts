@@ -9,3 +9,11 @@ export function formatDate(iso: string, language: string): string {
 export function httpsUrl(value: string | null | undefined): string | null {
   return value && value.startsWith("https://") ? value : null;
 }
+
+/** Görsel adresleri: yalnızca https:// ya da kendi sunucumuzdaki yüklenen medya. */
+export function safeImageUrl(value: string | null | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+  return value.startsWith("https://") || value.startsWith("/api/public/media/") ? value : null;
+}
