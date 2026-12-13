@@ -45,6 +45,7 @@ class AuthFlowIntegrationTest {
             raw[i] = (byte) (i + 7);
         }
         registry.add("totp.encryption-key", () -> Base64.getEncoder().encodeToString(raw));
+        registry.add("app.rate-limit.login-per-ip", () -> "100000");
     }
 
     @Value("${local.server.port}")

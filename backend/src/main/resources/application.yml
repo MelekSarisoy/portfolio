@@ -29,6 +29,15 @@ springdoc:
     enabled: ${SPRINGDOC_ENABLED:false}
 
 app:
+  rate-limit:
+    enabled: true
+    # Yalnızca güvenilen bir ters vekilin (Caddy) arkasında true yap. Aksi halde false kalmalı.
+    trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
+    contact-per-ip: 5
+    contact-window-minutes: 60
+    contact-global: 50
+    login-per-ip: 10
+    login-window-minutes: 15
   admin:
     bootstrap-email: ${ADMIN_BOOTSTRAP_EMAIL:}
     bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
