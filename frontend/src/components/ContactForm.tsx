@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
-type Field = "name" | "email" | "message" | "consent";
+type Field = "name" | "email" | "message" | "consent" | "turnstile";
 type Errors = Partial<Record<Field, string>>;
 type Status = "idle" | "sending" | "sent" | "failed";
+
+// Herkese açık site anahtarı. Boşsa (yerel geliştirme) widget gösterilmez.
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 const LIMITS = { name: 100, email: 254, message: 5000, minMessage: 10 };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,12 +19,14 @@ const MESSAGES: Record<Field, string> = {
   email: "Please enter a valid email address.",
   message: `Your message should be at least ${LIMITS.minMessage} characters.`,
   consent: "Please confirm that you have read the privacy notice.",
+  turnstile: "Please complete the verification. If it does not appear, disable content blockers for this page and try again.",
 };
 
 const FAILURE_TEXT: Record<number, string> = {
   429: "Too many messages in a short time. Please wait a while and try again.",
 };
 const GENERIC_FAILURE = "Your message could not be sent. Please try again in a moment.";
+const VERIFICATION_FAILURE = "The verification could not be confirmed. Please complete it again and resend.";
 
 const INPUT =
   "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 aria-[invalid=true]:border-red-500";
@@ -55,9 +61,18 @@ export function ContactForm() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [failure, setFailure] = useState(GENERIC_FAILURE);
+
+  function handleToken(value: string | null) {
+    setToken(value);
+    if (value) {
+      setErrors((current) => ({ ...current, turnstile: undefined }));
+    }
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,6 +80,9 @@ export function ContactForm() {
       return;
     }
     const found = validate({ name, email, message, consent });
+    if (SITE_KEY && !token) {
+      found.turnstile = MESSAGES.turnstile;
+    }
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setStatus("idle");
@@ -75,7 +93,10 @@ export function ContactForm() {
     try {
       const response = await fetch("/api/public/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { "X-Turnstile-Token": token } : {}),
+        },
         body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim() }),
       });
       if (response.status === 201) {
@@ -87,8 +108,11 @@ export function ContactForm() {
         return;
       }
       if (response.status === 400) {
+        const body = (await response.json().catch(() => null)) as {
+          detail?: string;
+          errors?: Record<string, string>;
+        } | null;
         // Sunucu hangi alanın hatalı olduğunu söyler. Metni değil, yalnızca alan adını kullanırız.
-        const body = (await response.json().catch(() => null)) as { errors?: Record<string, string> } | null;
         const serverErrors: Errors = {};
         for (const key of Object.keys(body?.errors ?? {})) {
           if (key === "name" || key === "email" || key === "message") {
@@ -100,12 +124,21 @@ export function ContactForm() {
           setStatus("idle");
           return;
         }
+        if (body?.detail === "Bot verification failed") {
+          setFailure(VERIFICATION_FAILURE);
+          setStatus("failed");
+          return;
+        }
       }
       setFailure(FAILURE_TEXT[response.status] ?? GENERIC_FAILURE);
       setStatus("failed");
     } catch {
       setFailure(GENERIC_FAILURE);
       setStatus("failed");
+    } finally {
+      // Token'lar tek kullanımlıktır: sonuç ne olursa olsun yenisi istenir.
+      setToken(null);
+      setResetKey((key) => key + 1);
     }
   }
 
@@ -203,6 +236,13 @@ export function ContactForm() {
         </label>
         <FieldError id="consent-error" text={errors.consent} />
       </div>
+
+      {SITE_KEY && (
+        <div>
+          <TurnstileWidget siteKey={SITE_KEY} resetKey={resetKey} onToken={handleToken} />
+          <FieldError id="turnstile-error" text={errors.turnstile} />
+        </div>
+      )}
 
       {status === "failed" && (
         <p role="alert" className="rounded-md border border-red-500 p-3 text-sm text-red-600 dark:text-red-400">

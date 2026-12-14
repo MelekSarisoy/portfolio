@@ -40,7 +40,7 @@ export default async function PrivacyPage() {
 
       <h2 className="mt-8 text-xl font-semibold">Aktarım</h2>
       <p className="mt-2 leading-7">
-        Verileriniz üçüncü kişilerle paylaşılmaz. Sitenin çalışması için kullanılan barındırma ve altyapı hizmet
+        Mesaj içeriğiniz üçüncü kişilerle paylaşılmaz. Sitenin çalışması için kullanılan barındırma ve altyapı hizmet
         sağlayıcıları, teknik gereklilik nedeniyle verilere erişebilir ve bu sağlayıcılar yurt dışında bulunabilir.
       </p>
 
@@ -52,7 +52,16 @@ export default async function PrivacyPage() {
 
       <h2 className="mt-8 text-xl font-semibold">Çerezler</h2>
       <p className="mt-2 leading-7">
-        Bu sitede ziyaretçiler için analitik, reklam ya da takip amaçlı çerez kullanılmaz.
+        Bu sitede reklam, analitik ya da takip amaçlı çerez kullanılmaz. Bot doğrulama hizmeti yalnızca iletişim sayfasında yüklenir (aşağıya bakınız).
+      </p>
+
+      <h2 className="mt-8 text-xl font-semibold">Bot doğrulaması (Cloudflare Turnstile)</h2>
+      <p className="mt-2 leading-7">
+        İletişim formunun otomatik programlarca kötüye kullanılmasını önlemek için Cloudflare, Inc. tarafından
+        sunulan Turnstile hizmeti kullanılır. İletişim sayfasını açtığınızda tarayıcınız Cloudflare ile
+        iletişime geçer ve Cloudflare, sizin bir insan olduğunuzu doğrulamak için IP adresiniz ve tarayıcı
+        bilgileriniz gibi teknik verileri işleyebilir. Cloudflare yurt dışında bulunur. Diğer sayfalar
+        Cloudflare ile iletişime geçmez.
       </p>
 
       <h2 className="mt-8 text-xl font-semibold">Haklarınız</h2>

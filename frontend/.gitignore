@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Ornek ayar dosyasi commitlenir
 !.env.example
+
+# Ic ice .next klasorlerini de yoksay
+**/.next/

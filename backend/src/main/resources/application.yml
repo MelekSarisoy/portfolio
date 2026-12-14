@@ -29,6 +29,12 @@ springdoc:
     enabled: ${SPRINGDOC_ENABLED:false}
 
 app:
+  turnstile:
+    # Yayında true kalmalı. Yalnızca yerel geliştirmede .env içinde TURNSTILE_ENABLED=false yapabilirsin.
+    enabled: ${TURNSTILE_ENABLED:true}
+    secret: ${TURNSTILE_SECRET:}
+    verify-url: https://challenges.cloudflare.com/turnstile/v0/siteverify
+    timeout-seconds: 5
   rate-limit:
     enabled: true
     # Yalnızca güvenilen bir ters vekilin (Caddy) arkasında true yap. Aksi halde false kalmalı.
