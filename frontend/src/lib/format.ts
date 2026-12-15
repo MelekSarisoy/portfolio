@@ -10,10 +10,10 @@ export function httpsUrl(value: string | null | undefined): string | null {
   return value && value.startsWith("https://") ? value : null;
 }
 
-/** Görsel adresleri: yalnızca https:// ya da kendi sunucumuzdaki yüklenen medya. */
+/** Görsel adresleri: yalnızca kendi sunucumuzdaki yüklenen medya (CSP img-src 'self' ile uyumlu). */
 export function safeImageUrl(value: string | null | undefined): string | null {
   if (!value) {
     return null;
   }
-  return value.startsWith("https://") || value.startsWith("/api/public/media/") ? value : null;
+  return value.startsWith("/api/public/media/") ? value : null;
 }

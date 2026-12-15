@@ -3,7 +3,7 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 
 const SAFE_LINK = /^(https:\/\/|mailto:|\/(?!\/)|#)/i;
-const SAFE_IMAGE = /^(https:\/\/|\/api\/public\/media\/)/i;
+const SAFE_IMAGE = /^\/api\/public\/media\//i;
 
 const components: Components = {
   // Sayfanın kendi h1'i var: Markdown başlıkları bir kademe aşağı kayar.

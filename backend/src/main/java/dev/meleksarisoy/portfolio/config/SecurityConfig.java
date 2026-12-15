@@ -1,7 +1,9 @@
 package dev.meleksarisoy.portfolio.config;
 
 import dev.meleksarisoy.portfolio.auth.AdminUserDetailsService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -21,8 +23,14 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @Configuration
 public class SecurityConfig {
 
+    /** API yanıtları birer belge değildir: hiçbir şey yüklenemez, çerçevelenemez. */
+    private static final String API_CSP =
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http, @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerUiEnabled)
+            throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health").permitAll()
@@ -39,6 +47,13 @@ public class SecurityConfig {
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 .ignoringRequestMatchers("/api/public/**"))
+            // Swagger geliştirme aracıdır: açıkken API için sıkı CSP uygulanmaz (yayında kapalı olmalı).
+            .headers(headers -> {
+                headers.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER));
+                if (!swaggerUiEnabled) {
+                    headers.contentSecurityPolicy(csp -> csp.policyDirectives(API_CSP));
+                }
+            })
             // Anonim isteklerde gereksiz oturum açılmasın
             .requestCache(cache -> cache.disable())
             // Giriş yapmamış biri korumalı uca gelirse 401 dönsün
