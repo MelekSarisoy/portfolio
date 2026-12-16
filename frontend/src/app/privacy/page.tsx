@@ -46,7 +46,7 @@ export default async function PrivacyPage() {
 
       <h2 className="mt-8 text-xl font-semibold">Saklama süresi</h2>
       <p className="mt-2 leading-7">
-        Mesajlarınız, yanıtlandıktan sonra en fazla 12 ay saklanır ve ardından silinir. Daha önce silinmesini
+        Mesajlarınız, alındığı tarihten itibaren en fazla 12 ay saklanır ve ardından otomatik olarak silinir. Daha önce silinmesini
         isterseniz aşağıdaki başvuru yoluyla talep edebilirsiniz.
       </p>
 

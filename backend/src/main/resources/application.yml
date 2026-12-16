@@ -29,6 +29,10 @@ springdoc:
     enabled: ${SPRINGDOC_ENABLED:false}
 
 app:
+  retention:
+    # Gizlilik metni: mesajlar en fazla 12 ay saklanır. En az 30 olmalı (yanlışlıkla her şeyi silmesin).
+    messages-days: 365
+    cron: "${RETENTION_CRON:0 30 3 * * *}"
   turnstile:
     # Yayında true kalmalı. Yalnızca yerel geliştirmede .env içinde TURNSTILE_ENABLED=false yapabilirsin.
     enabled: ${TURNSTILE_ENABLED:true}
