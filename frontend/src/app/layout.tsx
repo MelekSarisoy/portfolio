@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
@@ -31,6 +32,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Nonce'lu CSP için tüm sayfalar istek anında çizilmeli (404 dahil).
   await connection();
+  // Yönetim panelinde herkese açık sitenin üst menüsü ve alt bilgisi görünmez (bkz. proxy.ts).
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
@@ -41,11 +45,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
+        {!isAdmin && <SiteHeader />}
+        <main
+          id="main"
+          className={isAdmin ? "flex-1" : "mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6"}
+        >
           {children}
         </main>
-        <SiteFooter />
+        {!isAdmin && <SiteFooter />}
       </body>
     </html>
   );
