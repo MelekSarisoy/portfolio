@@ -1,4 +1,19 @@
 spring:
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   servlet:
     multipart:
       max-file-size: 5MB
@@ -29,6 +44,12 @@ springdoc:
     enabled: ${SPRINGDOC_ENABLED:false}
 
 app:
+  notifications:
+    email:
+      enabled: ${NOTIFY_ENABLED:false}
+      to: ${NOTIFY_TO:}
+      include-body: ${NOTIFY_INCLUDE_BODY:false}
+      max-per-hour: 20
   retention:
     # Gizlilik metni: mesajlar en fazla 12 ay saklanır. En az 30 olmalı (yanlışlıkla her şeyi silmesin).
     messages-days: 365

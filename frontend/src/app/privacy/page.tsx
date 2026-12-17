@@ -40,13 +40,13 @@ export default async function PrivacyPage() {
 
       <h2 className="mt-8 text-xl font-semibold">Aktarım</h2>
       <p className="mt-2 leading-7">
-        Mesaj içeriğiniz üçüncü kişilerle paylaşılmaz. Sitenin çalışması için kullanılan barındırma ve altyapı hizmet
+        Yeni mesaj bildirimi, site sahibinin e-posta hesabına (Google Gmail) gönderilir ve adınızı ile e-posta adresinizi içerir. Google yurt dışında bulunur. Mesaj içeriğiniz bunun dışında üçüncü kişilerle paylaşılmaz. Sitenin çalışması için kullanılan barındırma ve altyapı hizmet
         sağlayıcıları, teknik gereklilik nedeniyle verilere erişebilir ve bu sağlayıcılar yurt dışında bulunabilir.
       </p>
 
       <h2 className="mt-8 text-xl font-semibold">Saklama süresi</h2>
       <p className="mt-2 leading-7">
-        Mesajlarınız, alındığı tarihten itibaren en fazla 12 ay saklanır ve ardından otomatik olarak silinir. Daha önce silinmesini
+        Mesajlarınız, alındığı tarihten itibaren en fazla 12 ay saklanır ve ardından otomatik olarak silinir. Bildirim e-postaları da en geç 12 ay içinde silinir. Daha önce silinmesini
         isterseniz aşağıdaki başvuru yoluyla talep edebilirsiniz.
       </p>
 
