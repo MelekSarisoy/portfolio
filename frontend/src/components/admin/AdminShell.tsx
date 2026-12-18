@@ -97,11 +97,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   </li>
                 ))}
                 <li>
-                  {/* Bilerek <a>: Link ile geçilirse kök yerleşim yeniden çizilmez ve genel sitenin üst menüsü eksik kalır. */}
-                  <a href="/" className="text-muted hover:text-foreground">
-                    View site
-                  </a>
-                </li>
+                  <Link href="/"
+                      className= "text-muted hover:text-foreground" >
+                     View site
+                  </Link>
+                 </li>
               </ul>
             </nav>
           </div>
