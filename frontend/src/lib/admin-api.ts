@@ -31,8 +31,11 @@ async function csrfToken(): Promise<string> {
   return body.token;
 }
 
-export async function adminRequest<T>(path: string, options: Options = {}): Promise<T> {
-  const method = options.method ?? "GET";
+function clearCsrfCookie(): void {
+  document.cookie = `${CSRF_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
+}
+
+async function send(path: string, method: string, options: Options): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
   let body: BodyInit | undefined;
   if (options.json !== undefined) {
@@ -44,14 +47,25 @@ export async function adminRequest<T>(path: string, options: Options = {}): Prom
   if (method !== "GET") {
     headers[CSRF_HEADER] = await csrfToken();
   }
-
-  const response = await fetch(`/api/admin${path}`, {
+  return fetch(`/api/admin${path}`, {
     method,
     headers,
     body,
     cache: "no-store",
     credentials: "same-origin",
   });
+}
+
+export async function adminRequest<T>(path: string, options: Options = {}): Promise<T> {
+  const method = options.method ?? "GET";
+  let response = await send(path, method, options);
+
+  if (response.status === 403 && method !== "GET") {
+    // Eski ya da bozuk bir CSRF çerezi olabilir: çerezi silip yeni bir anahtarla bir kez daha dene.
+    // 403, istek işlenmeden reddedildiği anlamına gelir, yani tekrar denemek yan etki yaratmaz.
+    clearCsrfCookie();
+    response = await send(path, method, options);
+  }
 
   if (response.status === 401 && options.redirectOnUnauthorized !== false) {
     window.location.assign("/admin/login");

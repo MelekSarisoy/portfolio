@@ -43,3 +43,23 @@ export function toApiError(status: number, body: unknown): AdminApiError {
   }
   return new AdminApiError(status, detail, fieldErrors);
 }
+
+/** Giriş hatası için ekranda gösterilecek metin. Hangi bilginin yanlış olduğunu bilerek söylemez. */
+export function loginFailureMessage(status: number | null): string {
+  if (status === 401) {
+    return "Sign-in failed. Check your details. A code can only be used once: if you just used it, wait for the next one.";
+  }
+  if (status === 429) {
+    return "Too many attempts. Please wait a while and try again.";
+  }
+  if (status === 403) {
+    return "Your browser session is out of date. Reload the page and try again.";
+  }
+  if (status === null) {
+    return "The server could not be reached. Check your connection and that the backend is running.";
+  }
+  if (status >= 500) {
+    return `The server could not be reached or had a problem (error ${status}). Check that the backend is running.`;
+  }
+  return `Sign-in is unavailable right now (error ${status}). Please try again in a moment.`;
+}
