@@ -8,7 +8,10 @@ import { adminLogout, fetchAdminInfo } from "@/lib/admin-api";
 import { AdminApiError } from "@/lib/admin-http";
 
 // Yeni bölümler yapıldıkça buraya eklenir.
-const NAV = [{ href: "/admin", label: "Dashboard" }];
+const NAV = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/messages", label: "Messages" },
+];
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; session: AdminSession };
 
