@@ -68,6 +68,8 @@ export async function adminRequest<T>(path: string, options: Options = {}): Prom
   }
 
   if (response.status === 401 && options.redirectOnUnauthorized !== false) {
+    // Bilerek tam sayfa yönlendirme: oturum bittiğinde panelin bellekteki tüm durumu sıfırlanır.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/admin/login");
   }
   if (!response.ok) {
