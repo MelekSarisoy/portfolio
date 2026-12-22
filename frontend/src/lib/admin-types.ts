@@ -37,3 +37,20 @@ export type AdminPost = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type AdminProject = {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  descriptionMarkdown: string;
+  coverImageUrl: string | null;
+  githubUrl: string | null;
+  demoUrl: string | null;
+  featured: boolean;
+  sortOrder: number;
+  published: boolean;
+  technologies: string[];
+  createdAt: string;
+  updatedAt: string;
+};

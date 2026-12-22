@@ -12,6 +12,7 @@ import { AdminApiError } from "@/lib/admin-http";
 const NAV = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/posts", label: "Posts" },
+  { href: "/admin/projects", label: "Projects" },
   { href: "/admin/messages", label: "Messages" },
 ];
 
