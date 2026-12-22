@@ -5,11 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AdminSessionProvider, type AdminSession } from "@/components/admin/AdminSession";
 import { adminLogout, fetchAdminInfo } from "@/lib/admin-api";
+import { isActiveNav } from "@/lib/admin-nav";
 import { AdminApiError } from "@/lib/admin-http";
 
 // Yeni bölümler yapıldıkça buraya eklenir.
 const NAV = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/posts", label: "Posts" },
   { href: "/admin/messages", label: "Messages" },
 ];
 
@@ -92,8 +94,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      aria-current={pathname === item.href ? "page" : undefined}
-                      className={pathname === item.href ? "font-medium text-foreground" : "text-muted hover:text-foreground"}
+                      aria-current={isActiveNav(pathname, item.href) ? "page" : undefined}
+                      className={isActiveNav(pathname, item.href) ? "font-medium text-foreground" : "text-muted hover:text-foreground"}
                     >
                       {item.label}
                     </Link>

@@ -16,3 +16,24 @@ export type PageResponse<T> = {
   totalElements: number;
   totalPages: number;
 };
+
+export type PostStatus = "DRAFT" | "PUBLISHED";
+export type PostVisibility = "DRAFT" | "SCHEDULED" | "LIVE";
+export type TagSummary = { slug: string; name: string };
+
+export type AdminPost = {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  contentMarkdown: string;
+  coverImageUrl: string | null;
+  status: PostStatus;
+  visibility: PostVisibility;
+  publishedAt: string | null;
+  language: string;
+  readingMinutes: number;
+  tags: TagSummary[];
+  createdAt: string;
+  updatedAt: string;
+};
