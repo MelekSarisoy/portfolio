@@ -116,3 +116,69 @@ body {
 .hljs-strong {
   font-weight: 700;
 }
+
+/* site-ui-v2 */
+:root {
+  --accent-2: #7c3aed;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-2: #a78bfa;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.text-gradient {
+  background-image: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-bar,
+.bg-monogram {
+  background-image: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+.bg-hero {
+  background-image:
+    radial-gradient(40rem 22rem at 8% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(34rem 20rem at 95% 0%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 70%);
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 70%);
+}
+
+.card-lift {
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.card-lift:hover {
+  border-color: var(--accent);
+  box-shadow: 0 12px 32px -20px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+}

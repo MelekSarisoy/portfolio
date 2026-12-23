@@ -25,7 +25,7 @@ export default async function ProjectPage({ params }: Props) {
   const demo = httpsUrl(project.demoUrl);
 
   return (
-    <article>
+    <article className="mx-auto max-w-2xl">
       <Link href="/projects" className="text-sm text-muted hover:text-foreground">
         ← All projects
       </Link>

@@ -16,7 +16,7 @@ export default async function AboutPage() {
   ].filter((link): link is { label: string; href: string } => link.href !== null);
 
   return (
-    <article>
+    <article className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold tracking-tight">About</h1>
       <div className="mt-6">
         {about ? <Markdown content={about} /> : <p className="text-muted">This page has not been written yet.</p>}

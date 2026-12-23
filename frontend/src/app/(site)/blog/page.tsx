@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/PageHeader";
 import Link from "next/link";
 import { Pagination } from "@/components/Pagination";
 import { PostItem } from "@/components/PostItem";
@@ -35,7 +36,11 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">{tagName ? `Posts tagged: ${tagName}` : "Blog"}</h1>
+      <PageHeader
+        eyebrow={tagName ? "Tag" : "Writing"}
+        title={tagName ? `Posts tagged: ${tagName}` : "Blog"}
+        description={tagName ? undefined : "Notes on what I build and learn."}
+      />
       <TagFilter tags={tags} active={tag} />
 
       {posts === null && <p className="mt-6 text-muted">Posts are temporarily unavailable. Please try again shortly.</p>}
@@ -51,7 +56,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
 
       {posts !== null && posts.items.length > 0 && (
         <>
-          <div className="mt-4 divide-y divide-border">
+          <div className="mt-6 grid gap-4">
             {posts.items.map((post) => (
               <PostItem key={post.slug} post={post} />
             ))}

@@ -1,13 +1,11 @@
-import Link from "next/link";
+import { NotFoundContent } from "@/components/NotFoundContent";
+import { SiteChrome } from "@/components/SiteChrome";
 
-export default function NotFound() {
+// Hiçbir sayfa grubuna uymayan adresler için: genel sitenin düzeniyle gösterilir.
+export default function GlobalNotFound() {
   return (
-    <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
-      <p className="mt-3 text-muted">The page you are looking for does not exist or has moved.</p>
-      <Link href="/" className="mt-6 inline-block text-accent hover:underline">
-        ← Back to home
-      </Link>
-    </div>
+    <SiteChrome>
+      <NotFoundContent />
+    </SiteChrome>
   );
 }

@@ -17,3 +17,34 @@ export function safeImageUrl(value: string | null | undefined): string | null {
   }
   return value.startsWith("/api/public/media/") ? value : null;
 }
+
+/** Ad soyaddan en fazla iki harflik baş harfler ("Melek Sarısoy" -> "MS"). Ad boşsa "?" döner. */
+export function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return "?";
+  }
+  const picked = words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]];
+  return picked.map((word) => Array.from(word)[0].toLocaleUpperCase("tr-TR")).join("");
+}
+
+/** Projelerdeki teknolojileri tekilleştirir (büyük/küçük harf farkı yok sayılır), ilk yazımı ve sırayı korur. */
+export function collectTechnologies(projects: { technologies: string[] }[], limit = 12): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const project of projects) {
+    for (const raw of project.technologies) {
+      const technology = raw.trim();
+      const key = technology.toLowerCase();
+      if (!technology || seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      result.push(technology);
+      if (result.length >= limit) {
+        return result;
+      }
+    }
+  }
+  return result;
+}

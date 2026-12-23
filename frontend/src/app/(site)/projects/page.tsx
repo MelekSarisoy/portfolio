@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/PageHeader";
 import { ProjectCard } from "@/components/ProjectCard";
 import { getProjects, type ProjectSummary } from "@/lib/api";
 
@@ -15,7 +16,7 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Projects</h1>
+      <PageHeader eyebrow="Work" title="Projects" description="Things I have built, with the technologies behind them." />
       {projects === null && <p className="mt-6 text-muted">Projects are temporarily unavailable. Please try again shortly.</p>}
       {projects !== null && projects.length === 0 && <p className="mt-6 text-muted">No projects yet.</p>}
       {projects !== null && projects.length > 0 && (

@@ -7,36 +7,52 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
   const demo = httpsUrl(project.demoUrl);
 
   return (
-    <article className="flex flex-col rounded-lg border border-border bg-surface p-5 transition-colors hover:border-accent">
-      <h3 className="text-lg font-medium">
-        <Link href={`/projects/${project.slug}`} className="hover:text-accent">
-          {project.title}
-        </Link>
-      </h3>
-      <p className="mt-2 text-muted">{project.summary}</p>
-      {project.technologies.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
-          {project.technologies.map((tech) => (
-            <li key={tech} className="rounded border border-border px-2 py-0.5 font-mono text-xs text-muted">
-              {tech}
-            </li>
-          ))}
-        </ul>
-      )}
-      {(github || demo) && (
-        <div className="mt-4 flex gap-4 text-sm">
+    <article className="card-lift flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
+      <div aria-hidden="true" className="accent-bar h-1" />
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-lg font-semibold tracking-tight">
+          <Link href={`/projects/${project.slug}`} className="hover:text-accent">
+            {project.title}
+          </Link>
+        </h3>
+        <p className="mt-2 text-muted">{project.summary}</p>
+        {project.technologies.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
+            {project.technologies.map((tech) => (
+              <li key={tech} className="rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-muted">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 text-sm">
+          <Link href={`/projects/${project.slug}`} className="font-medium text-accent hover:underline">
+            Read more →
+          </Link>
           {github && (
-            <a href={github} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline" aria-label={`${project.title} on GitHub`}>
-              GitHub
+            <a
+              href={github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted hover:text-foreground"
+              aria-label={`${project.title} on GitHub`}
+            >
+              GitHub ↗
             </a>
           )}
           {demo && (
-            <a href={demo} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline" aria-label={`${project.title} live demo`}>
-              Live demo
+            <a
+              href={demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted hover:text-foreground"
+              aria-label={`${project.title} live demo`}
+            >
+              Live demo ↗
             </a>
           )}
         </div>
-      )}
+      </div>
     </article>
   );
 }

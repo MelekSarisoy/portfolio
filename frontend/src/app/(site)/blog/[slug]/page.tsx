@@ -36,7 +36,7 @@ export default async function PostPage({ params }: Props) {
   const cover = safeImageUrl(post.coverImageUrl);
 
   return (
-    <article>
+    <article className="mx-auto max-w-2xl">
       <Link href="/blog" className="text-sm text-muted hover:text-foreground">
         ← All posts
       </Link>
