@@ -54,3 +54,23 @@ export type AdminProject = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type SettingView = {
+  key: string;
+  kind: "TEXT" | "URL";
+  maxLength: number;
+  multiline: boolean;
+  value: string | null;
+};
+
+export type MediaKind = "IMAGE" | "CV";
+
+export type AdminMedia = {
+  id: number;
+  kind: MediaKind;
+  url: string | null;
+  contentType: string;
+  sizeBytes: number;
+  active: boolean;
+  createdAt: string;
+};
