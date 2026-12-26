@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useState, type FormEvent } from "react";
 import { BUTTON, Field, INPUT, ariaFor } from "@/components/admin/FormField";
+import { ImageField } from "@/components/admin/ImageField";
 import { ProjectPreview } from "@/components/admin/ProjectPreview";
 import { adminRequest } from "@/lib/admin-api";
 import { AdminApiError } from "@/lib/admin-http";
@@ -289,22 +290,16 @@ export function ProjectForm({ project }: { project: AdminProject | null }) {
             </label>
           </div>
 
-          <Field
+          <ImageField
             id="cover"
-            label="Cover image address (optional)"
-            hint="Not displayed on the site yet. The value is kept for later."
+            label="Cover image (optional)"
+            hint="Shown at the top of the project card. Choose an image from the library; only images from this site are displayed."
+            value={values.coverImageUrl}
             error={errors.coverImageUrl}
-          >
-            <input
-              id="cover"
-              type="text"
-              maxLength={PROJECT_LIMITS.url}
-              value={values.coverImageUrl}
-              onChange={(e) => set("coverImageUrl", e.target.value)}
-              className={INPUT}
-              {...ariaFor("cover", errors.coverImageUrl, true)}
-            />
-          </Field>
+            maxLength={PROJECT_LIMITS.url}
+            allowManual
+            onChange={(next) => set("coverImageUrl", next)}
+          />
 
           <Field
             id="slug"

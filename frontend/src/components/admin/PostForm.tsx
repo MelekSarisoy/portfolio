@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { ImageField } from "@/components/admin/ImageField";
 import { PostPreview } from "@/components/admin/PostPreview";
 import { adminRequest } from "@/lib/admin-api";
 import { AdminApiError } from "@/lib/admin-http";
@@ -260,22 +261,16 @@ export function PostForm({ post }: { post: AdminPost | null }) {
             />
           </Field>
 
-          <Field
+          <ImageField
             id="cover"
-            label="Cover image address (optional)"
-            hint="Only images from this site (/api/public/media/...) are displayed. Uploading will be added in a later step."
+            label="Cover image (optional)"
+            hint="Choose an image from the library. Only images from this site are displayed."
+            value={values.coverImageUrl}
             error={errors.coverImageUrl}
-          >
-            <input
-              id="cover"
-              type="text"
-              maxLength={LIMITS.cover}
-              value={values.coverImageUrl}
-              onChange={(e) => set("coverImageUrl", e.target.value)}
-              className={INPUT}
-              {...aria("cover", errors.coverImageUrl, true)}
-            />
-          </Field>
+            maxLength={LIMITS.cover}
+            allowManual
+            onChange={(next) => set("coverImageUrl", next)}
+          />
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field id="language" label="Language" error={errors.language}>

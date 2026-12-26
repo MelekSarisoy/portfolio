@@ -125,7 +125,7 @@ describe("mapSettingsServerError", () => {
 describe("SETTING_FIELDS", () => {
   it("describes every key exactly once with the same limits as the backend", () => {
     expect(SETTING_FIELDS.map((field) => field.key)).toEqual([...SETTING_KEYS]);
-    expect(SETTING_FIELDS.map((field) => field.maxLength)).toEqual([100, 200, 300, 20_000, 500, 500]);
+    expect(SETTING_FIELDS.map((field) => field.maxLength)).toEqual([100, 200, 300, 20_000, 500, 500, 200]);
     expect(SETTING_FIELDS.filter((field) => field.multiline).map((field) => field.key)).toEqual([
       "public.about_markdown",
     ]);

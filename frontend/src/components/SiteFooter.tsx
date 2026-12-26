@@ -26,7 +26,7 @@ export async function SiteFooter() {
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:grid-cols-3 sm:px-6">
         <div>
           <p className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <Monogram name={title} />
+            <Monogram name={title} imageUrl={settings["public.profile_image_url"]} />
             {title}
           </p>
           {tagline && <p className="mt-3 max-w-xs text-sm text-muted">{tagline}</p>}

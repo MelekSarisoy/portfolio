@@ -57,7 +57,7 @@ export type AdminProject = {
 
 export type SettingView = {
   key: string;
-  kind: "TEXT" | "URL";
+  kind: "TEXT" | "URL" | "MEDIA";
   maxLength: number;
   multiline: boolean;
   value: string | null;

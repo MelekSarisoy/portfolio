@@ -86,7 +86,7 @@ export default async function Home() {
                 </ul>
               )}
             </div>
-            <Monogram name={title ?? "Portfolio"} size="lg" />
+            <Monogram name={title ?? "Portfolio"} size="lg" imageUrl={settings["public.profile_image_url"]} />
           </div>
         </div>
       </section>

@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useState, type FormEvent } from "react";
 import { BUTTON, Field, INPUT, ariaFor } from "@/components/admin/FormField";
+import { ImageField } from "@/components/admin/ImageField";
 import { Markdown } from "@/components/Markdown";
 import { adminRequest } from "@/lib/admin-api";
 import { AdminApiError } from "@/lib/admin-http";
@@ -159,6 +160,21 @@ export function SettingsForm() {
           const id = field.key.replace(/\./g, "-");
           const value = values[field.key];
           const error = errors[field.key];
+          if (field.kind === "image") {
+            return (
+              <ImageField
+                key={field.key}
+                id={id}
+                label={field.label}
+                hint={field.hint}
+                value={value}
+                error={error}
+                maxLength={field.maxLength}
+                allowManual={false}
+                onChange={(next) => set(field.key, next)}
+              />
+            );
+          }
           return (
             <Field
               key={field.key}

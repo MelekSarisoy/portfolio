@@ -1,5 +1,6 @@
 import type { AdminApiError } from "@/lib/admin-http";
 import type { SettingView } from "@/lib/admin-types";
+import { isSiteMediaPath } from "@/lib/format";
 
 // Site ayarları formunun saf mantığı: tarayıcıdan bağımsız, birim testlerle kapsanır.
 
@@ -10,6 +11,7 @@ export const SETTING_KEYS = [
   "public.about_markdown",
   "public.github_url",
   "public.linkedin_url",
+  "public.profile_image_url",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -21,7 +23,7 @@ export type SettingField = {
   label: string;
   hint: string;
   maxLength: number;
-  kind: "text" | "url";
+  kind: "text" | "url" | "image";
   multiline: boolean;
 };
 
@@ -75,6 +77,14 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "url",
     multiline: false,
   },
+  {
+    key: "public.profile_image_url",
+    label: "Profile photo",
+    hint: "Shown instead of your initials. Upload the photo on the Media page first, then choose it here. A square photo works best.",
+    maxLength: 200,
+    kind: "image",
+    multiline: false,
+  },
 ];
 
 const HTTPS_URL = /^https:\/\/\S+$/;
@@ -87,6 +97,7 @@ export function emptySettings(): SettingsFormValues {
     "public.about_markdown": "",
     "public.github_url": "",
     "public.linkedin_url": "",
+    "public.profile_image_url": "",
   };
 }
 
@@ -128,6 +139,8 @@ export function validateSettings(values: SettingsFormValues): SettingsErrors {
       errors[field.key] = "This value contains characters that are not allowed.";
     } else if (field.kind === "url" && !HTTPS_URL.test(value)) {
       errors[field.key] = "Use an address that starts with https://";
+    } else if (field.kind === "image" && !isSiteMediaPath(value)) {
+      errors[field.key] = "Choose an image from the library.";
     }
   }
   return errors;
@@ -156,6 +169,8 @@ export function mapSettingsServerError(error: AdminApiError): { fields: Settings
         message = `This value is too long (at most ${field.maxLength} characters).`;
       } else if (/invalid characters/i.test(detail)) {
         message = "This value contains characters that are not allowed.";
+      } else if (/uploaded image/i.test(detail)) {
+        message = "Choose an image from the library.";
       } else if (/https/i.test(detail)) {
         message = "Use an address that starts with https://";
       }

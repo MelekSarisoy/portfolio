@@ -16,6 +16,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminSettingService {
 
     private static final Pattern HTTPS_URL = Pattern.compile("https://\\S+");
+    private static final Pattern MEDIA_PATH =
+            Pattern.compile("/api/public/media/[A-Za-z0-9-]{1,64}\\.(png|jpe?g|gif|webp)");
 
     private final SiteSettingRepository settings;
 
@@ -70,6 +72,9 @@ public class AdminSettingService {
         }
         if (key.kind() == SettingKey.Kind.URL && !HTTPS_URL.matcher(value).matches()) {
             throw badRequest(key.key() + " must be an https:// address");
+        }
+        if (key.kind() == SettingKey.Kind.MEDIA && !MEDIA_PATH.matcher(value).matches()) {
+            throw badRequest(key.key() + " must be an uploaded image from this site");
         }
         return value;
     }

@@ -15,7 +15,7 @@ export function safeImageUrl(value: string | null | undefined): string | null {
   if (!value) {
     return null;
   }
-  return value.startsWith("/api/public/media/") ? value : null;
+  return isSiteMediaPath(value) ? value : null;
 }
 
 /** Ad soyaddan en fazla iki harflik baş harfler ("Melek Sarısoy" -> "MS"). Ad boşsa "?" döner. */
@@ -47,4 +47,11 @@ export function collectTechnologies(projects: { technologies: string[] }[], limi
     }
   }
   return result;
+}
+
+const SITE_MEDIA_PATH = /^\/api\/public\/media\/[A-Za-z0-9-]{1,64}\.(png|jpe?g|gif|webp)$/;
+
+/** Bu sitenin yüklenmiş görsellerinden birinin adresi mi? (kod.uzantı biçimi, başka yol, sorgu ya da boşluk yok) */
+export function isSiteMediaPath(value: string): boolean {
+  return SITE_MEDIA_PATH.test(value);
 }

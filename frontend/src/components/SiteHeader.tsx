@@ -11,7 +11,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <Monogram name={title} />
+          <Monogram name={title} imageUrl={settings["public.profile_image_url"]} />
           <span>{title}</span>
         </Link>
         <NavLinks hasCv={hasCv} />
