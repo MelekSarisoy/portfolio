@@ -11,6 +11,7 @@ public enum SettingKey {
     ABOUT_MARKDOWN("public.about_markdown", Kind.TEXT, 20_000, true),
     GITHUB_URL("public.github_url", Kind.URL, 500, false),
     LINKEDIN_URL("public.linkedin_url", Kind.URL, 500, false),
+    MEDIUM_URL("public.medium_url", Kind.URL, 500, false),
     PROFILE_IMAGE_URL("public.profile_image_url", Kind.MEDIA, 200, false);
 
     public enum Kind {

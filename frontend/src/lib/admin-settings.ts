@@ -11,6 +11,7 @@ export const SETTING_KEYS = [
   "public.about_markdown",
   "public.github_url",
   "public.linkedin_url",
+  "public.medium_url",
   "public.profile_image_url",
 ] as const;
 
@@ -78,6 +79,14 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     multiline: false,
   },
   {
+    key: "public.medium_url",
+    label: "Medium address",
+    hint: "Your Medium profile, for example https://medium.com/@name. Must start with https://",
+    maxLength: 500,
+    kind: "url",
+    multiline: false,
+  },
+  {
     key: "public.profile_image_url",
     label: "Profile photo",
     hint: "Shown instead of your initials. Upload the photo on the Media page first, then choose it here. A square photo works best.",
@@ -97,6 +106,7 @@ export function emptySettings(): SettingsFormValues {
     "public.about_markdown": "",
     "public.github_url": "",
     "public.linkedin_url": "",
+    "public.medium_url": "",
     "public.profile_image_url": "",
   };
 }

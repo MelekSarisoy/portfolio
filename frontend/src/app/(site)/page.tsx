@@ -32,6 +32,7 @@ export default async function Home() {
   const tagline = settings["public.tagline"];
   const github = httpsUrl(settings["public.github_url"]);
   const linkedin = httpsUrl(settings["public.linkedin_url"]);
+  const medium = httpsUrl(settings["public.medium_url"]);
   const technologies = collectTechnologies(projects);
 
   return (
@@ -67,7 +68,7 @@ export default async function Home() {
                 </Link>
               </div>
 
-              {(github || linkedin) && (
+              {(github || linkedin || medium) && (
                 <ul className="mt-6 flex gap-5">
                   {github && (
                     <li>
@@ -80,6 +81,13 @@ export default async function Home() {
                     <li>
                       <a href={linkedin} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
                         LinkedIn ↗
+                      </a>
+                    </li>
+                  )}
+                  {medium && (
+                    <li>
+                      <a href={medium} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                        Medium ↗
                       </a>
                     </li>
                   )}

@@ -19,6 +19,7 @@ export async function SiteFooter() {
   const elsewhere = [
     { label: "GitHub", href: httpsUrl(settings["public.github_url"]) },
     { label: "LinkedIn", href: httpsUrl(settings["public.linkedin_url"]) },
+    { label: "Medium", href: httpsUrl(settings["public.medium_url"]) },
   ].filter((link): link is { label: string; href: string } => link.href !== null);
 
   return (
