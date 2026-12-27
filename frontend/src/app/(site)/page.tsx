@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { CvLink } from "@/components/CvLink";
+import { MediumPostItem } from "@/components/MediumPostItem";
 import { Monogram } from "@/components/Monogram";
 import { PostItem } from "@/components/PostItem";
 import { ProjectCard } from "@/components/ProjectCard";
 import { getPosts, getProjects, getSettingsSafe, type Page, type PostSummary, type ProjectSummary } from "@/lib/api";
 import { collectTechnologies, httpsUrl } from "@/lib/format";
+import { getMedium } from "@/lib/medium-feed";
+import { latestWriting } from "@/lib/writing";
 
 // Backend verisi build sırasında değil, istek anında (60 sn önbellekle) alınır.
 export const dynamic = "force-dynamic";
@@ -22,12 +25,13 @@ const SECONDARY_BUTTON =
 const TEXT_LINK = "text-sm text-muted hover:text-foreground";
 
 export default async function Home() {
-  const [settings, projects, postsPage] = await Promise.all([
+  const [settings, projects, postsPage, mediumFeed] = await Promise.all([
     getSettingsSafe(),
     safe<ProjectSummary[]>(getProjects({ featured: true }), []),
     safe<Page<PostSummary> | null>(getPosts({ size: 3 }), null),
+    getMedium(),
   ]);
-  const posts = postsPage?.items ?? [];
+  const writing = latestWriting(postsPage?.items ?? [], mediumFeed?.posts ?? [], 3);
   const title = settings["public.site_title"];
   const tagline = settings["public.tagline"];
   const github = httpsUrl(settings["public.github_url"]);
@@ -130,20 +134,24 @@ export default async function Home() {
         </section>
       )}
 
-      {posts.length > 0 && (
+      {writing.length > 0 && (
         <section aria-labelledby="latest" className="mt-16">
           <div className="mb-5 flex items-baseline justify-between gap-4">
             <h2 id="latest" className="text-2xl font-semibold tracking-tight">
-              Latest posts
+              Latest writing
             </h2>
             <Link href="/blog" className="text-sm text-accent hover:underline">
               All posts →
             </Link>
           </div>
           <div className="grid gap-4">
-            {posts.map((post) => (
-              <PostItem key={post.slug} post={post} />
-            ))}
+            {writing.map((item) =>
+              item.kind === "medium" ? (
+                <MediumPostItem key={item.post.href} post={item.post} />
+              ) : (
+                <PostItem key={item.post.slug} post={item.post} />
+              ),
+            )}
           </div>
         </section>
       )}

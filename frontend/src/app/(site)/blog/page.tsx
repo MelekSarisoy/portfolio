@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { MediumSection } from "@/components/MediumSection";
 import { PageHeader } from "@/components/PageHeader";
+import { getMedium } from "@/lib/medium-feed";
 import Link from "next/link";
 import { Pagination } from "@/components/Pagination";
 import { PostItem } from "@/components/PostItem";
@@ -28,11 +30,13 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
   const parsedPage = Number.parseInt(first(params.page) ?? "1", 10);
   const page = Number.isFinite(parsedPage) && parsedPage >= 1 && parsedPage <= MAX_PAGE ? parsedPage : 1;
 
-  const [posts, tags] = await Promise.all([
+  const [posts, tags, medium] = await Promise.all([
     getPosts({ page: page - 1, size: PAGE_SIZE, tag: tag ?? undefined }).catch(() => null),
     getTags().catch((): TagWithCount[] => []),
+    getMedium(),
   ]);
   const tagName = tag ? (tags.find((t) => t.slug === tag)?.name ?? tag) : null;
+  const hasMedium = !tag && page === 1 && medium !== null && medium.posts.length > 0;
 
   return (
     <>
@@ -41,11 +45,12 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
         title={tagName ? `Posts tagged: ${tagName}` : "Blog"}
         description={tagName ? undefined : "Notes on what I build and learn."}
       />
+      {!tag && page === 1 && medium && <MediumSection medium={medium} />}
       <TagFilter tags={tags} active={tag} />
 
       {posts === null && <p className="mt-6 text-muted">Posts are temporarily unavailable. Please try again shortly.</p>}
 
-      {posts !== null && posts.items.length === 0 && (
+      {posts !== null && posts.items.length === 0 && !hasMedium && (
         <p className="mt-6 text-muted">
           {page > 1 ? "There are no posts on this page. " : "No posts yet. "}
           <Link href="/blog" className="text-accent hover:underline">
@@ -56,6 +61,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
 
       {posts !== null && posts.items.length > 0 && (
         <>
+          {hasMedium && <h2 className="mt-12 text-xl font-semibold tracking-tight">On this site</h2>}
           <div className="mt-6 grid gap-4">
             {posts.items.map((post) => (
               <PostItem key={post.slug} post={post} />
