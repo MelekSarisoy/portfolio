@@ -13,7 +13,14 @@ const native = (slug: string, publishedAt: string): PostSummary => ({
   readingMinutes: 1,
   tags: [],
 });
-const medium = (href: string, publishedAt: string): MediumPost => ({ title: href, href, summary: "", publishedAt, tags: [] });
+const medium = (href: string, publishedAt: string): MediumPost => ({
+  title: href,
+  href,
+  summary: "",
+  publishedAt,
+  tags: [],
+  image: null,
+});
 const ids = (items: ReturnType<typeof latestWriting>) =>
   items.map((item) => (item.kind === "native" ? `n:${item.post.slug}` : `m:${item.post.href}`));
 

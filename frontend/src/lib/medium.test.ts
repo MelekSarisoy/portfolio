@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanMediumLink, decodeEntities, mediumFeedUrl, parseMediumFeed, stripHtml } from "./medium";
+import { cleanCoverUrl, cleanMediumLink, decodeEntities, mediumFeedUrl, parseMediumFeed, stripHtml } from "./medium";
 
 const item = (
   options: { title?: string; link?: string; date?: string; categories?: string[]; description?: string; content?: string } = {},
@@ -118,6 +118,7 @@ describe("parseMediumFeed", () => {
         summary: "Kısa bir açıklama paragrafı burada yer alıyor, yeterince uzun.",
         publishedAt: "2025-10-29T09:30:00.000Z",
         tags: ["algorithms", "artificial intelligence"],
+        image: null,
       },
     ]);
   });
@@ -186,6 +187,49 @@ describe("parseMediumFeed", () => {
   it("returns nothing for garbage", () => {
     for (const garbage of ["", "not xml at all", "<rss><channel></channel></rss>", "<item><title>x</title>"]) {
       expect(parseMediumFeed(garbage), garbage).toEqual([]);
+    }
+  });
+});
+
+describe("cover images", () => {
+  it("picks the first image from Medium's image servers and ignores tracking pixels and other sites", () => {
+    const html =
+      '<img src="https://evil.example/x.png"><img src="https://medium.com/_/stat?event=post.clientViewed&amp;referrerSource=full_rss&amp;postId=abc" width="1" height="1">' +
+      '<figure><img alt="" src="https://miro.medium.com/v2/resize:fit:1024/1*abc.png" /></figure>';
+
+    const [post] = parseMediumFeed(feed(item({ content: html })));
+
+    expect(post.image).toBe("https://miro.medium.com/v2/resize:fit:1024/1*abc.png");
+  });
+
+  it("has no image when only unsafe or tracking images exist", () => {
+    const html =
+      '<img src="https://medium.com/_/stat?x=1"><img src="http://cdn-images-1.medium.com/x.png"><img src="javascript:alert(1)">';
+
+    const [post] = parseMediumFeed(feed(item({ content: html })));
+
+    expect(post.image).toBeNull();
+  });
+
+  it("accepts only https addresses on Medium's image servers", () => {
+    expect(cleanCoverUrl("https://cdn-images-1.medium.com/max/1024/1*abc.png")).toBe("https://cdn-images-1.medium.com/max/1024/1*abc.png");
+    expect(cleanCoverUrl("https://cdn-images-2.medium.com/x.png")).toBe("https://cdn-images-2.medium.com/x.png");
+    expect(cleanCoverUrl("https://miro.medium.com/v2/x.png#frag")).toBe("https://miro.medium.com/v2/x.png");
+    expect(cleanCoverUrl("https://miro.medium.com/a.png?x=1&amp;y=2")).toBe("https://miro.medium.com/a.png?x=1&y=2");
+    const bad = [
+      "",
+      "javascript:alert(1)",
+      "http://cdn-images-1.medium.com/x.png",
+      "https://medium.com/_/stat?x=1",
+      "https://evil.example/a.png",
+      "https://cdn-images-1.medium.com.evil.com/a.png",
+      "https://cdn-images-123.medium.com/a.png",
+      "https://miro.medium.com:8443/a.png",
+      "https://user:pw@miro.medium.com/a.png",
+      `https://miro.medium.com/${"a".repeat(400)}.png`,
+    ];
+    for (const value of bad) {
+      expect(cleanCoverUrl(value), value.slice(0, 60)).toBeNull();
     }
   });
 });

@@ -37,16 +37,19 @@ public class AuthController {
     private final SecurityContextRepository securityContextRepository;
     private final LoginAttemptService loginAttempts;
     private final TwoFactorService twoFactor;
+    private final RecoveryCodeService recoveryCodes;
 
     public AuthController(
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository,
             LoginAttemptService loginAttempts,
-            TwoFactorService twoFactor) {
+            TwoFactorService twoFactor,
+            RecoveryCodeService recoveryCodes) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.loginAttempts = loginAttempts;
         this.twoFactor = twoFactor;
+        this.recoveryCodes = recoveryCodes;
     }
 
     /** Frontend'in ilk önce çağırıp CSRF token'ı alması için. */
@@ -66,7 +69,8 @@ public class AuthController {
                     UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
 
             // Şifre doğru. 2FA açıksa kod da doğru ve kullanılmamış olmalı.
-            if (!twoFactor.checkSecondFactor(authentication.getName(), body.code())) {
+            if (!twoFactor.checkSecondFactor(authentication.getName(), body.code())
+                    && !recoveryCodes.consume(authentication.getName(), body.code())) {
                 loginAttempts.recordFailure(email);
                 return unauthorized();
             }

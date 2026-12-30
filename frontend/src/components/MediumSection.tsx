@@ -1,5 +1,6 @@
-import { MediumPostItem } from "@/components/MediumPostItem";
+import { WritingCard } from "@/components/WritingCard";
 import type { MediumPost } from "@/lib/medium";
+import { cardOf } from "@/lib/writing-card";
 
 export function MediumSection({ medium }: { medium: { profileUrl: string; posts: MediumPost[] } }) {
   return (
@@ -20,10 +21,11 @@ export function MediumSection({ medium }: { medium: { profileUrl: string; posts:
           </a>
         </p>
       ) : (
-        <div className="grid gap-4">
-          {medium.posts.map((post) => (
-            <MediumPostItem key={post.href} post={post} />
-          ))}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {medium.posts.map((post) => {
+            const card = cardOf({ kind: "medium", post });
+            return <WritingCard key={card.key} card={card} />;
+          })}
         </div>
       )}
     </section>

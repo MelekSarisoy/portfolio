@@ -12,7 +12,7 @@ public final class AuthDtos {
     public record LoginRequest(
             @NotBlank @Size(max = 254) String email,
             @NotBlank @Size(max = 200) String password,
-            @Size(max = 10) String code) {
+            @Size(max = 24) String code) {
     }
 
     public record AdminInfo(String email, boolean twoFactorEnabled) {

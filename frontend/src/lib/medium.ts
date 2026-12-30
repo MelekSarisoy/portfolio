@@ -7,14 +7,18 @@ export type MediumPost = {
   /** ISO 8601 (UTC) */
   publishedAt: string;
   tags: string[];
+  /** Medium'un görsel sunucusundaki kapak adresi (doğrulanmış). Tarayıcıya ASLA doğrudan verilmez, /medium-cover üzerinden sunulur. */
+  image: string | null;
 };
 
 const PROFILE = /^https:\/\/medium\.com\/@([A-Za-z0-9._-]{1,60})\/?$/;
+const COVER_HOST = /^(?:cdn-images-\d{1,2}|miro)\.medium\.com$/;
 const MAX_TITLE = 200;
 const MAX_SUMMARY = 200;
 const MAX_TAGS = 5;
 const MAX_TAG_LENGTH = 40;
 const MAX_ITEMS_SCANNED = 50;
+const MAX_COVER_URL = 400;
 const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
 /** Yalnızca "https://medium.com/@kullanici" biçimindeki profil adresinden besleme adresi üretir. */
@@ -36,6 +40,28 @@ export function cleanMediumLink(raw: string): string | null {
     return null;
   }
   url.search = "";
+  url.hash = "";
+  return url.toString();
+}
+
+/** Yalnızca Medium'un görsel sunucularındaki https adreslerini kabul eder (izleme pikselleri ve başka siteler elenir). */
+export function cleanCoverUrl(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(decodeEntities(raw).trim());
+  } catch {
+    return null;
+  }
+  const invalid =
+    url.protocol !== "https:" ||
+    !COVER_HOST.test(url.hostname) ||
+    url.username !== "" ||
+    url.password !== "" ||
+    url.port !== "" ||
+    url.href.length > MAX_COVER_URL;
+  if (invalid) {
+    return null;
+  }
   url.hash = "";
   return url.toString();
 }
@@ -99,6 +125,20 @@ function summaryFrom(html: string | null): string {
   return truncate(stripHtml(body), MAX_SUMMARY);
 }
 
+/** İçerikteki ilk uygun görsel: Medium'un görsel sunucularından olmayanlar ve izleme pikselleri atlanır. */
+function firstCover(html: string | null): string | null {
+  if (!html) {
+    return null;
+  }
+  for (const match of unwrapCdata(html).matchAll(/<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const cover = cleanCoverUrl(match[1] ?? match[2] ?? "");
+    if (cover) {
+      return cover;
+    }
+  }
+  return null;
+}
+
 function tagsFrom(item: string): string[] {
   const seen = new Set<string>();
   const tags: string[] = [];
@@ -132,8 +172,16 @@ export function parseMediumFeed(xml: string, limit = 10): MediumPost[] {
     if (!title || !href || Number.isNaN(published.getTime())) {
       continue;
     }
-    const summary = summaryFrom(firstTag(item, "description")) || summaryFrom(firstTag(item, "content:encoded"));
-    posts.push({ title, href, summary, publishedAt: published.toISOString(), tags: tagsFrom(item) });
+    const content = firstTag(item, "content:encoded");
+    const description = firstTag(item, "description");
+    posts.push({
+      title,
+      href,
+      summary: summaryFrom(description) || summaryFrom(content),
+      publishedAt: published.toISOString(),
+      tags: tagsFrom(item),
+      image: firstCover(content) ?? firstCover(description),
+    });
   }
   posts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   return posts.slice(0, Math.max(0, limit));

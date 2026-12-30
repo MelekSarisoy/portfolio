@@ -68,8 +68,8 @@ export default async function PrivacyPage() {
       <p className="mt-2 leading-7">
         Sitedeki yazı ve profil bağlantıları (Medium, GitHub, LinkedIn) üçüncü taraf sitelere gider. Bağlantıya
         tıklamadığınız sürece bu sitelere sizinle ilgili hiçbir veri gönderilmez, tıkladığınızda ilgili sitenin kendi
-        gizlilik politikası geçerlidir. Medium yazılarının başlık ve özetleri, sunucumuz tarafından Medium&apos;un
-        herkese açık besleme adresinden alınır ve ziyaretçi bilgisi içermez.
+        gizlilik politikası geçerlidir. Medium yazılarının başlığı, özeti ve kapak görseli, sunucumuz tarafından Medium&apos;un
+        herkese açık besleme adresinden alınır ve ziyaretçi bilgisi içermez. Kapak görselleri tarayıcınıza Medium&apos;dan değil, sunucumuz üzerinden iletilir.
       </p>
 
       <h2 className="mt-8 text-xl font-semibold">Haklarınız</h2>

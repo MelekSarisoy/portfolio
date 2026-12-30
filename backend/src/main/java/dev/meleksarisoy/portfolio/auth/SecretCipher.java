@@ -6,6 +6,9 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
+import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -70,6 +73,26 @@ public class SecretCipher {
             return cipher.doFinal(all, IV_BYTES, all.length - IV_BYTES);
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("Şifre çözülemedi (anahtar yanlış ya da veri bozuk)", e);
+        }
+    }
+
+    /**
+     * Anahtardan türetilmiş, amaca özel bir anahtarla HMAC-SHA256 özeti (küçük harfli onaltılık).
+     * Yedek kodlar gibi geri çözülmesi gerekmeyen sırlar için: veritabanı sızsa bile anahtar olmadan doğrulanamaz.
+     */
+    public String digest(String purpose, String value) {
+        requireKey();
+        byte[] purposeKey = hmac(key.getEncoded(), ("portfolio:" + purpose).getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(hmac(purposeKey, value.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static byte[] hmac(byte[] keyBytes, byte[] data) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(keyBytes, "HmacSHA256"));
+            return mac.doFinal(data);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Özet hesaplanamadı", e);
         }
     }
 

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { CvLink } from "@/components/CvLink";
-import { MediumPostItem } from "@/components/MediumPostItem";
 import { Monogram } from "@/components/Monogram";
-import { PostItem } from "@/components/PostItem";
 import { ProjectCard } from "@/components/ProjectCard";
+import { WritingCard } from "@/components/WritingCard";
 import { getPosts, getProjects, getSettingsSafe, type Page, type PostSummary, type ProjectSummary } from "@/lib/api";
 import { collectTechnologies, httpsUrl } from "@/lib/format";
 import { getMedium } from "@/lib/medium-feed";
 import { latestWriting } from "@/lib/writing";
+import { cardOf } from "@/lib/writing-card";
 
 // Backend verisi build sırasında değil, istek anında (60 sn önbellekle) alınır.
 export const dynamic = "force-dynamic";
@@ -144,14 +144,11 @@ export default async function Home() {
               All posts →
             </Link>
           </div>
-          <div className="grid gap-4">
-            {writing.map((item) =>
-              item.kind === "medium" ? (
-                <MediumPostItem key={item.post.href} post={item.post} />
-              ) : (
-                <PostItem key={item.post.slug} post={item.post} />
-              ),
-            )}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {writing.map((item) => {
+              const card = cardOf(item);
+              return <WritingCard key={card.key} card={card} />;
+            })}
           </div>
         </section>
       )}
