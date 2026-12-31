@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { adminLogin } from "@/lib/admin-api";
 import { AdminApiError, loginFailureMessage } from "@/lib/admin-http";
+import { normalizeLoginCode } from "@/lib/admin-login-code";
 
 const INPUT = "mt-1 w-full rounded-md border border-border bg-background px-3 py-2";
-const CODE_PATTERN = /^\d{6}$/;
 
 export function LoginForm() {
   const router = useRouter();
@@ -22,19 +22,19 @@ export function LoginForm() {
       return;
     }
     setError(null);
-    const cleanCode = code.replace(/\s/g, "");
+    const normalized = normalizeLoginCode(code);
     if (!email.trim() || !password) {
       setError("Enter your email and password.");
       return;
     }
-    if (cleanCode && !CODE_PATTERN.test(cleanCode)) {
-      setError("The authenticator code has 6 digits.");
+    if (normalized.error) {
+      setError(normalized.error);
       return;
     }
 
     setSending(true);
     try {
-      await adminLogin(email.trim(), password, cleanCode);
+      await adminLogin(email.trim(), password, normalized.code);
       router.replace("/admin");
     } catch (failure) {
       setPassword("");
@@ -77,14 +77,15 @@ export function LoginForm() {
       </div>
       <div>
         <label htmlFor="code" className="font-medium">
-          Authenticator code
+          Authenticator or recovery code
         </label>
         <input
           id="code"
           type="text"
-          inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={7}
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={24}
           value={code}
           onChange={(e) => setCode(e.target.value)}
           className={INPUT}

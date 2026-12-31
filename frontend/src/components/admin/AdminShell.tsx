@@ -17,6 +17,7 @@ const NAV = [
   { href: "/admin/messages", label: "Messages" },
   { href: "/admin/settings", label: "Settings" },
   { href: "/admin/cv", label: "CV" },
+  { href: "/admin/security", label: "Security" },
 ];
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; session: AdminSession };
