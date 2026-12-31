@@ -54,6 +54,8 @@ export type SiteSettings = Record<string, string>;
 async function request(path: string, revalidate: number): Promise<Response> {
   return fetch(`${BASE_URL}/api/public${path}`, {
     headers: { Accept: "application/json" },
+    // Backend yanıt vermezse sayfa beklemesin (derleme ve ziyaretçi için): 5 saniyede vazgeç.
+    signal: AbortSignal.timeout(5000),
     next: { revalidate },
   });
 }
